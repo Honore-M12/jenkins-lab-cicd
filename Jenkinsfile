@@ -71,7 +71,7 @@ pipeline {
                 branch 'main'
             }
             steps {
-                // Équivalent de when: manual
+                // Équivalent de when: manual ou bien mon goat
                 input message: 'Déployer en production ?', ok: 'Déployer'
                 echo "Déploiement depuis la branche ${env.BRANCH_NAME}..."
                 echo 'Déploiement simulé terminé.'
