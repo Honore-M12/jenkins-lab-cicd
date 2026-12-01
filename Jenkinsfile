@@ -17,7 +17,7 @@ pipeline {
     }
 
     // ============================================================
-    // STAGES : build -> test -> deploy
+    // STAGES : build -> lint -> test -> deploy
     // ============================================================
     stages {
         stage('Build') {
@@ -31,9 +31,24 @@ pipeline {
             }
         }
 
+        stage('Lint') {
+            steps {
+                echo 'Vérification du style avec flake8...'
+                
+                // 1. Créer l'environnement virtuel
+                sh 'python3 -m venv .venv'
+                
+                // 2. Installer flake8
+                sh '.venv/bin/pip install flake8'
+                
+                // 3. Utiliser le flake8 du venv
+                sh '.venv/bin/flake8 app.py test_app.py --max-line-length=100'
+            }
+        }
+
         stage('Test') {
             steps {
-                // 1. Créer l'environnement virtuel
+                // 1. Créer l'environnement virtuel (si pas déjà fait)
                 sh 'python3 -m venv .venv'
 
                 // 2. Installer les dépendances DANS le venv
