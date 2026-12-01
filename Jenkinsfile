@@ -66,12 +66,53 @@ pipeline {
             }
         }
 
+        stage('Test Matrix') {
+            parallel {
+                stage('Python 3.10') {
+                    agent {
+                        docker { image 'python:3.10'; reuseNode true }
+                    }
+                    steps {
+                        sh 'pip install -r requirements.txt'
+                        sh 'pytest test_app.py -q'
+                    }
+                }
+                stage('Python 3.11') {
+                    agent {
+                        docker { image 'python:3.11'; reuseNode true }
+                    }
+                    steps {
+                        sh 'pip install -r requirements.txt'
+                        sh 'pytest test_app.py -q'
+                    }
+                }
+                stage('Python 3.12') {
+                    agent {
+                        docker { image 'python:3.12'; reuseNode true }
+                    }
+                    steps {
+                        sh 'pip install -r requirements.txt'
+                        sh 'pytest test_app.py -q'
+                    }
+                }
+            }
+        }
+
         stage('Deploy') {
+           // when {
+             //   branch 'main'
+            // }
+        // Équivalent du workflow GitLab : ne pas lancer sur les branches qui
+        // sont différentes de main sauf si c'est une PR (merge request)
+
             when {
-                branch 'main'
+                anyOf {
+                    branch 'main'
+                    changeRequest()
+                }
             }
             steps {
-                // Équivalent de when: manual ou bien mon goat
+                // Équivalent de when: manual ou bien mon goat c est le goat
                 input message: 'Déployer en production ?', ok: 'Déployer'
                 echo "Déploiement depuis la branche ${env.BRANCH_NAME}..."
                 echo 'Déploiement simulé terminé.'
